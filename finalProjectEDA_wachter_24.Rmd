@@ -19,7 +19,13 @@ data =data %>% select(-ID)
 data = data %>% 
   mutate(across(where(is.character), as.factor))
 
-boxplot(data$bmi)
 
+boxplot(bmi ~ smoker, 
+        data = data,
+        main = "BMI by Smoking Status",
+        xlab = "Smoker",
+        ylab = "BMI",
+        col = c("lightblue", "salmon"),
+        names = c("Non-Smoker", "Smoker"))
 
 ```
