@@ -1,0 +1,25 @@
+---
+title: "Stat 3301 Final Project EDA"
+author: "Neil Wachter"
+date: ""
+output: pdf_document
+---
+
+
+```{r message=FALSE, warning=FALSE, show_col_types=FALSE}
+library(readxl)
+library(dplyr)
+data = read_excel("sample_11.xlsx")
+
+pairs(data[, c("age", "bmi", "children", "charges")], 
+      col = as.factor(data$smoker), 
+      pch = 19)
+
+data =data %>% select(-ID)
+data = data %>% 
+  mutate(across(where(is.character), as.factor))
+
+boxplot(data$bmi)
+
+
+```
