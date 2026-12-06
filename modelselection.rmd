@@ -1,0 +1,7 @@
+
+This is the model determined using the subsets method with the lowest BIC for main effects 
+
+```{r}
+insurance <- sample_11
+insurance.lm <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = insurance)
+```
