@@ -2,6 +2,20 @@
 This is the model determined using the subsets method with the lowest BIC for main effects 
 
 ```{r}
+# model from Sunday - has weird residuals
 insurance <- sample_11
 insurance.lm <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = insurance)
+
+
+
+
+# new model - transformed response and added interaction between age and smoker
+insurance.lm2 <- lm(log(charges) ~ age + bmi + smoker + bmi:smoker + age:smoker, data = insurance)
+summary(insurance.lm2)
+
+cols = c("red", "blue")
+grp = factor(insurance$smoker)
+
+qqnorm(insurance.lm2$residuals)
+plot(insurance.lm2$fitted.values, insurance.lm2$residuals, col = cols[grp])
 ```
