@@ -7,8 +7,9 @@ insurance <- sample_11
 insurance.lm <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = insurance)
 
 # model from Tuesday - this is the final one - has a lower RSS than the one above
-insurance$obese <- factor(insurance$bmi > 30)
+insurance$obese <- factor(insurance$bmi >= 30)
 insurance.lm2 <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
+summary(insurance.lm2)
 
 
 
@@ -17,7 +18,7 @@ test <- lm(charges ~ age + smoker + obese, data = insurance)
 anova(test, insurance.lm2)
 
 cols = c("red", "blue")
-grp = factor(insurance$bmi > 30)
+grp = factor(insurance$bmi >= 30)
 
 plot(insurance.lm2$fitted.values, insurance.lm2$residuals)
 
