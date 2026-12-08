@@ -6,15 +6,20 @@ This is the model determined using the subsets method with the lowest BIC for ma
 insurance <- sample_11
 insurance.lm <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = insurance)
 
+# model from Tuesday - this is the final one - has a lower RSS than the one above
+insurance$obese <- factor(insurance$bmi > 30)
+insurance.lm2 <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
 
 
 
-# new model - transformed response and added interaction between age and smoker
-insurance.lm2 <- lm(log(charges) ~ age + bmi + smoker + bmi:smoker + age:smoker, data = insurance)
-summary(insurance.lm2)
+# Some diagnostics and F test - the residuals are still weird, but this is a result of non-normality, I guess
+test <- lm(charges ~ age + smoker + obese, data = insurance)
+anova(test, insurance.lm2)
 
 cols = c("red", "blue")
-grp = factor(insurance$smoker)
+grp = factor(insurance$bmi > 30)
+
+plot(insurance.lm2$fitted.values, insurance.lm2$residuals)
 
 qqnorm(insurance.lm2$residuals)
 plot(insurance.lm2$fitted.values, insurance.lm2$residuals, col = cols[grp])
