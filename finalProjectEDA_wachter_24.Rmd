@@ -10,9 +10,12 @@ output: pdf_document
 library(readxl)
 library(dplyr)
 data = read_excel("sample_11.xlsx")
+cols = c("age", "bmi", "children", "charges")
+pt_size <- scales::rescale(data$bmi, to = c(0.5, 2.5))
+jittered_data <- as.data.frame(lapply(data[, cols], jitter, amount = 0.5))
 
-pairs(data[, c("age", "bmi", "children", "charges")], 
-      col = as.factor(data$smoker), 
+pairs(jittered_data[, cols], 
+      col = as.factor(data$smoker), cex=pt_size,
       pch = 19)
 
 data =data %>% select(-ID)
@@ -21,11 +24,52 @@ data = data %>%
 
 
 boxplot(bmi ~ smoker, 
-        data = data,
+       data = data,
         main = "BMI by Smoking Status",
         xlab = "Smoker",
-        ylab = "BMI",
+       ylab = "BMI",
         col = c("lightblue", "salmon"),
         names = c("Non-Smoker", "Smoker"))
 
+
+model <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = data)
+#plot(model$fitted.values, model$residuals)
+#summary(model)
+
 ```
+
+```{r}
+sample_11 = read_excel("sample_11.xlsx")
+insurance <- sample_11
+insurance$obese <- factor(insurance$bmi >= 30)
+
+group <- interaction(insurance$smoker, insurance$obese)
+# levels(group)
+# colors in order: Neither, Smoker, Obese, Both
+my_colors <- c("gray70", "red4", "yellow3", "orange2")
+
+# base scatterplot
+plot(insurance$age, insurance$charges,
+     col = my_colors[group],
+     pch = 19,
+     xlab = "Age",
+     ylab = "Charges",
+     main = "Insurance Charges by Age, Smoking, and Obesity")
+
+# trendlines for each group 
+lvl <- levels(group)
+for (i in 1:4) {
+  sub_data <- subset(insurance, group == lvl[i])
+  abline(lm(charges ~ age, data = sub_data), col = my_colors[i], lwd = 2)
+}
+
+# legend
+legend("topleft",
+       legend = c("Neither", "Smoker only", "Obese only", "Both"),
+       col = my_colors,
+       pch = 19,
+       lty = 1,
+       lwd = 2)
+
+```
+
