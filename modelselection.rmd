@@ -17,6 +17,7 @@ cols = c("red","blue")
 plot(charges~ bmi, data = insurance, col = cols[grp], main = "Charges vs. BMI", xlab = "BMI (kg/m^2)", ylab = "Charges ($)")
 legend("topleft", legend = c("Non-smokers","Smokers"), col = cols, pch = 1)
 
+# Code to draw best fit lines on the above plot of charges vs. bmi
 #s  <- subset(insurance, smoker == "yes")
 #s$obese <- as.integer(s$bmi >= 30)
 #mb <- lm(charges ~ age + bmi,   data = s)
@@ -32,12 +33,32 @@ regfit_full <- regsubsets(charges ~ . -ID, data = insurance, nvmax = 8)
 summ <- summary(regfit_full)
 which.min(summ$bic)
 
+maineffects_withbmi <- lm(charges ~ age + bmi + smoker, data = insurance)
+BIC(maineffects_withbmi)
+
 # code to get best subsets main effects model using obese instead of BMI
 insurance2 <- insurance
 insurance2$obese <- factor(insurance2$bmi >= 30)
 regfit_full2 <- regsubsets(charges ~ . -ID -bmi, data = insurance, nvmax = 8)
 summ2 <- summary(regfit_full2)
 which.min(summ2$bic)
+
+maineffects_withobese <- lm(charges ~ age + obese + smoker, data = insurance2)
+BIC(maineffects_withobese)
+
+# TODO: need to add code for all the other models in the charts!
+
+# adding an interaction term to each model of the two models, F-testing them, and then comparing the BIC of the two models with interaction
+interaction_withbmi <- lm(charges ~ age + bmi*smoker, data = insurance)
+anova(maineffects_withbmi, interaction_withbmi)
+
+interaction_withobese <- lm(charges ~ age + obese*smoker, data = insurance2)
+anova(maineffects_withobese, interaction_withobese)
+
+BIC(interaction_withbmi)
+BIC(interaction_withobese)
+# TODO: also add the failed F tests for the other interaction terms
+
 ```
 
 Final Model:
