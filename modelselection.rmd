@@ -2,26 +2,57 @@
 This is the model determined using the subsets method with the lowest BIC for main effects 
 
 ```{r}
-# model from Sunday - has weird residuals
-insurance <- sample_11
-insurance.lm <- lm(charges ~ age + bmi + smoker + bmi:smoker, data = insurance)
 
-# model from Tuesday - this is the final one - has a lower RSS than the one above
+#setup
+insurance <- read.csv("sample_11.csv")
+
+# final model
 insurance$obese <- factor(insurance$bmi >= 30)
-insurance.lm2 <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
-summary(insurance.lm2)
+insurance.lm <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
+summary(insurance.lm)
 
+# plot of charges vs. bmi
+grp <- factor(insurance$smoker)
+cols = c("red","blue")
+plot(charges~ bmi, data = insurance, col = cols[grp], main = "Charges vs. BMI", xlab = "BMI (kg/m^2)", ylab = "Charges ($)")
+legend("topleft", legend = c("Non-smokers","Smokers"), col = cols, pch = 1)
 
+#s  <- subset(insurance, smoker == "yes")
+#s$obese <- as.integer(s$bmi >= 30)
+#mb <- lm(charges ~ age + bmi,   data = s)
+#mo <- lm(charges ~ age + obese, data = s)
+#grid <- data.frame(age = mean(s$age), bmi = seq(17, 53, by = 0.1))
+#grid$obese <- as.integer(grid$bmi >= 30)
+#lines(grid$bmi, predict(mb, grid), col = "blue", lty = 2, lwd = 2)  # straight BMI line
+#lines(grid$bmi, predict(mo, grid), col = "blue", lty = 1, lwd = 2)  # step at 30
+#abline(v = 30, col = "gray", lty = 3)
 
+# code to get best subsets main effects model using BMI instead of obese
+regfit_full <- regsubsets(charges ~ . -ID, data = insurance, nvmax = 8)
+summ <- summary(regfit_full)
+which.min(summ$bic)
+
+# code to get best subsets main effects model using obese instead of BMI
+insurance2 <- insurance
+insurance2$obese <- factor(insurance2$bmi >= 30)
+regfit_full2 <- regsubsets(charges ~ . -ID -bmi, data = insurance, nvmax = 8)
+summ2 <- summary(regfit_full2)
+which.min(summ2$bic)
+```
+
+Final Model:
+$\text{charges}_i = \beta_0 + \beta_1\text{age}_i + \beta_2D_{i\space\text{smoker}} + \beta_3D_{i\space\text{obese}} + \beta_4D_{i\space\text{smoker}}D_{i\space\text{obese}} + \epsilon, \space i = 1,2,3...n$
+
+```{r}
 # Some diagnostics and F test - the residuals are still weird, but this is a result of non-normality, I guess
 test <- lm(charges ~ age + smoker + obese, data = insurance)
-anova(test, insurance.lm2)
+anova(test, insurance.lm)
 
 cols = c("red", "blue")
 grp = factor(insurance$bmi >= 30)
 
-plot(insurance.lm2$fitted.values, insurance.lm2$residuals)
+plot(insurance.lm$fitted.values, insurance.lm$residuals)
 
-qqnorm(insurance.lm2$residuals)
-plot(insurance.lm2$fitted.values, insurance.lm2$residuals, col = cols[grp])
+qqnorm(insurance.lm$residuals)
+plot(insurance.lm$fitted.values, insurance.lm$residuals, col = cols[grp])
 ```
