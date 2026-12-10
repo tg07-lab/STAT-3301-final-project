@@ -1,0 +1,44 @@
+---
+title: "Interpretation and Prediction Code"
+output: pdf_document
+---
+
+The final model is refit below so this file runs on its own.
+
+```{r}
+# setup
+insurance <- read.csv("sample_11.csv")
+insurance$obese <- factor(insurance$bmi >= 30)
+insurance.lm <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
+b <- coef(insurance.lm)
+b
+```
+
+Values used in the result interpretations.
+
+```{r}
+# age range in the data (intercept interpretation)
+range(insurance$age)
+
+# expected difference between a 60-year-old and a 40-year-old (beta1 * 20)
+b["age"] * 20
+
+# obese smoker vs. non-obese non-smoker (beta2 + beta3 + beta4)
+b["smokeryes"] + b["obeseTRUE"] + b["smokeryes:obeseTRUE"]
+
+# smoker vs. non-smoker among obese policyholders (beta2 + beta4)
+b["smokeryes"] + b["smokeryes:obeseTRUE"]
+
+# median annual charge of a non-smoker
+median(insurance$charges[insurance$smoker == "no"])
+```
+
+Prediction for the prospective customer: a 45-year-old male smoker from the northeast
+with two children and a BMI of 33. Only age, smoking status, and obesity enter the
+model; a BMI of 33 means obese = TRUE.
+
+```{r}
+new_customer <- data.frame(age = 45, smoker = "yes", obese = factor(TRUE, levels = c(FALSE, TRUE)))
+
+predict(insurance.lm, newdata = new_customer, interval = "prediction", level = 0.95)
+```
