@@ -3,9 +3,7 @@ title: "Model Diagnostics Code"
 output: pdf_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(tidy = TRUE, tidy.opts = list(width.cutoff = 70))
-```
+The final model is refit below so this file runs on its own.
 
 ```{r}
 # setup
@@ -19,18 +17,12 @@ smoothed trend through the residuals; it should stay close to zero if a linear m
 
 ```{r}
 # residuals vs. fitted values, with a trendline
-plot(insurance.lm$fitted.values, insurance.lm$residuals,
-     xlab = "Fitted charges ($)", ylab = "Residuals ($)",
-     main = "Residuals vs. Fitted")
-abline(h = 0, lty = 2)
-lines(lowess(insurance.lm$fitted.values, insurance.lm$residuals),
-      col = "red", lwd = 2)
+plot(insurance.lm, which = 1)
 ```
 
 The Q-Q plot checks whether the residuals are normally distributed.
 
 ```{r}
-# normal Q-Q plot of residuals
-qqnorm(insurance.lm$residuals)
-qqline(insurance.lm$residuals)
+# normal Q-Q plot of standardized residuals
+plot(insurance.lm, which = 2)
 ```
