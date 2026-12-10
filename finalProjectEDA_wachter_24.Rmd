@@ -3,6 +3,9 @@ title: "EDA Code"
 output: pdf_document
 ---
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(tidy = TRUE, tidy.opts = list(width.cutoff = 70))
+```
 
 ```{r message=FALSE, warning=FALSE, show_col_types=FALSE}
 library(readxl)

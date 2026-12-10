@@ -3,6 +3,10 @@ title: "Model Diagnostics Code"
 output: pdf_document
 ---
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(tidy = TRUE, tidy.opts = list(width.cutoff = 70))
+```
+
 ```{r}
 # setup
 insurance <- read.csv("sample_11.csv")

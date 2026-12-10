@@ -3,7 +3,10 @@ title: "Interpretation and Prediction Code"
 output: pdf_document
 ---
 
-The final model is refit below so this file runs on its own.
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(tidy = TRUE, tidy.opts = list(width.cutoff = 70))
+```
+
 
 ```{r}
 # setup
