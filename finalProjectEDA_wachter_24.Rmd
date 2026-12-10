@@ -1,7 +1,5 @@
 ---
-title: "Stat 3301 Final Project EDA"
-author: "Neil Wachter"
-date: ""
+title: "EDA Code"
 output: pdf_document
 ---
 
