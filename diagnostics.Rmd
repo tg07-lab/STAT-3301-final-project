@@ -3,7 +3,6 @@ title: "Model Diagnostics Code"
 output: pdf_document
 ---
 
-The final model is refit below so this file runs on its own.
 
 ```{r}
 # setup
@@ -12,15 +11,12 @@ insurance$obese <- factor(insurance$bmi >= 30)
 insurance.lm <- lm(charges ~ age + smoker + obese + smoker:obese, data = insurance)
 ```
 
-The residual plot checks for curvature and non-constant variance. The red line is a
-smoothed trend through the residuals; it should stay close to zero if a linear model fits.
+
 
 ```{r}
 # residuals vs. fitted values, with a trendline
 plot(insurance.lm, which = 1)
 ```
-
-The Q-Q plot checks whether the residuals are normally distributed.
 
 ```{r}
 # normal Q-Q plot of standardized residuals
